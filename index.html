@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나만의 여행 인증샷 프롬프트 생성기</title>
+  <style>
+    :root {
+      --bg-grad-1: #f0f9ff;
+      --bg-grad-2: #fff7ed;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --accent: #f59e0b;
+      --accent-soft: #fef3c7;
+      --domestic: #0284c7;
+      --domestic-bg: #e0f2fe;
+      --intl: #ea580c;
+      --intl-bg: #ffedd5;
+      --success: #16a34a;
+      --border: #e2e8f0;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--bg-grad-1) 0%, #ffffff 50%, var(--bg-grad-2) 100%);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 20px 16px 60px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    /* 상단 헤더 */
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding: 28px 20px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-emoji {
+      font-size: 46px;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    .header h1 {
+      font-size: clamp(26px, 4.5vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: clamp(15px, 2.5vw, 19px);
+      font-weight: 500;
+      color: #e0f2fe;
+    }
+
+    /* 단계별 카드 공통 */
+    .step-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 22px;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--primary);
+    }
+
+    .step-badge.orange { background: #ea580c; }
+    .step-badge.purple { background: #7c3aed; }
+    .step-badge.green { background: #16a34a; }
+
+    .step-title {
+      font-size: clamp(20px, 3vw, 24px);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .step-selected-pill {
+      margin-left: auto;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    /* 국내 / 해외 탭 */
+    .tab-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 14px 16px;
+      font-size: 18px;
+      font-weight: 800;
+      border: 3px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .tab-btn.active-domestic {
+      background: var(--domestic-bg);
+      border-color: var(--domestic);
+      color: #0369a1;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.15);
+    }
+
+    .tab-btn.active-intl {
+      background: var(--intl-bg);
+      border-color: var(--intl);
+      color: #c2410c;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.15);
+    }
+
+    /* 여행지 20개 그리드 */
+    .place-group {
+      display: none;
+    }
+
+    .place-group.active {
+      display: block;
+    }
+
+    .city-block {
+      margin-bottom: 16px;
+    }
+
+    .city-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .city-label {
+      font-size: 16px;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 8px;
+      padding-left: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .place-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .place-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 3px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-main);
+      font-size: 17px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .place-btn:hover {
+      transform: translateY(-2px);
+      background: #ffffff;
+      border-color: #94a3b8;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .place-btn .emoji {
+      font-size: 30px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .place-btn .text-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .place-btn .landmark {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .place-btn .sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .place-btn.selected.domestic {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.2);
+    }
+
+    .place-btn.selected.intl {
+      background: #ffedd5;
+      border-color: #ea580c;
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.2);
+    }
+
+    /* 계절 4개 버튼 */
+    .season-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .season-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 20px 12px;
+      border-radius: var(--radius-md);
+      border: 3px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .season-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .season-btn .emoji {
+      font-size: 38px;
+    }
+
+    .season-btn .label {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .season-btn .hint {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .season-btn[data-season="spring"].selected {
+      background: #fce7f3;
+      border-color: #ec4899;
+      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.2);
+    }
+    .season-btn[data-season="summer"].selected {
+      background: #fef9c3;
+      border-color: #eab308;
+      box-shadow: 0 6px 16px rgba(234, 179, 8, 0.22);
+    }
+    .season-btn[data-season="autumn"].selected {
+      background: #ffedd5;
+      border-color: #f97316;
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.2);
+    }
+    .season-btn[data-season="winter"].selected {
+      background: #e0f2fe;
+      border-color: #0ea5e9;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.2);
+    }
+
+    /* 성별 3개 버튼 */
+    .gender-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .gender-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 18px 12px;
+      border-radius: var(--radius-md);
+      border: 3px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .gender-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .gender-btn .emoji {
+      font-size: 36px;
+    }
+
+    .gender-btn .label {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .gender-btn .hint {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .gender-btn.selected {
+      background: #f3e8ff;
+      border-color: #7c3aed;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.18);
+    }
+
+    /* 옷차림 변경 토글 박스 */
+    .toggle-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      background: #f5f3ff;
+      border: 2px solid #ddd6fe;
+      cursor: pointer;
+    }
+
+    .toggle-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toggle-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #4c1d95;
+    }
+
+    .toggle-desc {
+      font-size: 14px;
+      font-weight: 500;
+      color: #6d28d9;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd5e1;
+      transition: 0.25s;
+      border-radius: 34px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 26px;
+      width: 26px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: 0.25s;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch input:checked + .slider {
+      background-color: #7c3aed;
+    }
+
+    .switch input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+
+    /* 결과 프롬프트 박스 */
+    .result-card {
+      background: #ffffff;
+      border: 4px solid #86efac;
+      box-shadow: var(--shadow-md);
+    }
+
+    .prompt-output {
+      width: 100%;
+      min-height: 170px;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.65;
+      color: #0f172a;
+      resize: vertical;
+      margin-bottom: 16px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-copy {
+      flex: 2;
+      min-width: 220px;
+      padding: 18px 24px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25);
+      transition: all 0.18s ease;
+    }
+
+    .btn-copy:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    .btn-copy:active {
+      transform: scale(0.98);
+    }
+
+    .btn-reset {
+      flex: 1;
+      min-width: 140px;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      border: 3px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-reset:hover {
+      background: #f1f5f9;
+    }
+
+    .copy-feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: #dcfce7;
+      border: 2px solid #86efac;
+      color: #166534;
+      font-size: 17px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .copy-feedback.show {
+      display: block;
+    }
+
+    /* 하단 사용 방법 안내 */
+    .guide-box {
+      margin-top: 22px;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      font-size: 16px;
+      font-weight: 700;
+      color: #92400e;
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 680px) {
+      .place-grid {
+        grid-template-columns: 1fr;
+      }
+      .season-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .gender-grid {
+        grid-template-columns: 1fr;
+      }
+      .step-selected-pill {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 상단 헤더 -->
+    <header class="header">
+      <div class="header-emoji">✈️📸</div>
+      <h1>나만의 여행 인증샷 프롬프트 생성기</h1>
+      <p>원하는 여행지, 계절, 성별을 누르면 AI에게 줄 문장이 자동으로 완성돼요!</p>
+    </header>
+
+    <!-- 1단계: 여행지 선택 -->
+    <section class="step-card" aria-labelledby="step1Title">
+      <div class="step-header">
+        <span class="step-badge">1단계</span>
+        <h2 class="step-title" id="step1Title">가고 싶은 여행지를 골라요 (20곳)</h2>
+        <span class="step-selected-pill" id="selectedPlacePill">선택: 성산일출봉</span>
+      </div>
+
+      <div class="tab-row">
+        <button type="button" class="tab-btn active-domestic" id="tabDomestic" onclick="switchTab('domestic')">
+          🇰🇷 국내 여행지 (10곳)
+        </button>
+        <button type="button" class="tab-btn" id="tabIntl" onclick="switchTab('intl')">
+          🌍 해외 여행지 (10곳)
+        </button>
+      </div>
+
+      <div class="place-group active" id="groupDomestic"></div>
+      <div class="place-group" id="groupIntl"></div>
+    </section>
+
+    <!-- 2단계: 계절 선택 -->
+    <section class="step-card" aria-labelledby="step2Title">
+      <div class="step-header">
+        <span class="step-badge orange">2단계</span>
+        <h2 class="step-title" id="step2Title">가고 싶은 계절을 골라요</h2>
+        <span class="step-selected-pill" id="selectedSeasonPill">선택: 봄</span>
+      </div>
+
+      <div class="season-grid" id="seasonGrid">
+        <button type="button" class="season-btn selected" data-season="spring" onclick="selectSeason('spring')">
+          <span class="emoji">🌸</span>
+          <span class="label">봄</span>
+          <span class="hint">따뜻한 꽃·햇살</span>
+        </button>
+        <button type="button" class="season-btn" data-season="summer" onclick="selectSeason('summer')">
+          <span class="emoji">☀️</span>
+          <span class="label">여름</span>
+          <span class="hint">파란 하늘·시원함</span>
+        </button>
+        <button type="button" class="season-btn" data-season="autumn" onclick="selectSeason('autumn')">
+          <span class="emoji">🍁</span>
+          <span class="label">가을</span>
+          <span class="hint">단풍·선선한 바람</span>
+        </button>
+        <button type="button" class="season-btn" data-season="winter" onclick="selectSeason('winter')">
+          <span class="emoji">❄️</span>
+          <span class="label">겨울</span>
+          <span class="hint">눈꽃·포근한 분위기</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3단계: 성별 및 옷차림 설정 -->
+    <section class="step-card" aria-labelledby="step3Title">
+      <div class="step-header">
+        <span class="step-badge purple">3단계</span>
+        <h2 class="step-title" id="step3Title">성별과 옷차림을 골라요</h2>
+        <span class="step-selected-pill" id="selectedGenderPill">선택: 여성</span>
+      </div>
+
+      <div class="gender-grid" id="genderGrid">
+        <button type="button" class="gender-btn" data-gender="male" onclick="selectGender('male')">
+          <span class="emoji">👦</span>
+          <span class="label">남성</span>
+          <span class="hint">깔끔한 남성 여행룩</span>
+        </button>
+        <button type="button" class="gender-btn selected" data-gender="female" onclick="selectGender('female')">
+          <span class="emoji">👧</span>
+          <span class="label">여성</span>
+          <span class="hint">화사한 여성 여행룩</span>
+        </button>
+        <button type="button" class="gender-btn" data-gender="neutral" onclick="selectGender('neutral')">
+          <span class="emoji">✨</span>
+          <span class="label">상관없음</span>
+          <span class="hint">캐릭터 느낌 유지</span>
+        </button>
+      </div>
+
+      <label class="toggle-box" for="changeOutfitToggle">
+        <div class="toggle-text">
+          <span class="toggle-title">👕 계절·성별에 맞춰 옷차림도 자동으로 바꾸기</span>
+          <span class="toggle-desc">끄면 첨부한 내 캐릭터의 원래 옷차림을 그대로 유지해요</span>
+        </div>
+        <div class="switch">
+          <input type="checkbox" id="changeOutfitToggle" checked onchange="updatePrompt()" />
+          <span class="slider"></span>
+        </div>
+      </label>
+    </section>
+
+    <!-- 완성: 프롬프트 출력 및 복사 -->
+    <section class="step-card result-card" aria-labelledby="stepResultTitle">
+      <div class="step-header">
+        <span class="step-badge green">완성!</span>
+        <h2 class="step-title" id="stepResultTitle">완성된 프롬프트</h2>
+      </div>
+
+      <textarea
+        id="promptOutput"
+        class="prompt-output"
+        readonly
+        aria-label="완성된 여행 인증샷 프롬프트"
+      ></textarea>
+
+      <div class="action-row">
+        <button type="button" class="btn-copy" onclick="copyPrompt()">
+          📋 프롬프트 복사하기
+        </button>
+        <button type="button" class="btn-reset" onclick="resetAll()">
+          🔄 다시 선택하기
+        </button>
+      </div>
+
+      <div class="copy-feedback" id="copyFeedback">
+        ✅ 복사 완료! AI 채팅창에 붙여넣어 보세요.
+      </div>
+
+      <div class="guide-box">
+        ① <strong>[프롬프트 복사하기]</strong> 클릭 → ② AI 채팅창에 <strong>내 3D 캐릭터 이미지 첨부</strong> → ③ 복사한 프롬프트 <strong>붙여넣고 전송!</strong>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // 20개 대표 여행지 데이터 (국내 5개 도시 / 해외 5개 도시)
+    const placesData = {
+      domestic: [
+        {
+          city: '제주',
+          cityEmoji: '🏝️',
+          items: [
+            { id: 'jeju_seongsan', city: '제주', name: '성산일출봉', emoji: '🌋', sub: '바다 위 거대한 오름', desc: '푸른 바다 위로 우뚝 솟은 제주 성산일출봉' },
+            { id: 'jeju_hyeopjae', city: '제주', name: '협재해수욕장', emoji: '🏖️', sub: '에메랄드빛 맑은 바다', desc: '에메랄드빛 맑은 바다와 하얀 모래사장이 펼쳐진 제주 협재해수욕장' }
+          ]
+        },
+        {
+          city: '부산',
+          cityEmoji: '🌊',
+          items: [
+            { id: 'busan_gwangalli', city: '부산', name: '광안리해수욕장', emoji: '🌉', sub: '광안대교와 바다', desc: '멋진 광안대교가 한눈에 보이는 부산 광안리해수욕장' },
+            { id: 'busan_gamcheon', city: '부산', name: '감천문화마을', emoji: '🏘️', sub: '알록달록한 집들과 골목', desc: '알록달록한 파스텔톤 집들과 예쁜 골목이 어우러진 부산 감천문화마을' }
+          ]
+        },
+        {
+          city: '경주',
+          cityEmoji: '🏛️',
+          items: [
+            { id: 'gyeongju_donggung', city: '경주', name: '동궁과 월지', emoji: '🏮', sub: '밤에 빛나는 연못', desc: '전통 한옥 누각과 잔잔한 연못이 아름다운 경주 동궁과 월지' },
+            { id: 'gyeongju_daereungwon', city: '경주', name: '대릉원', emoji: '🌿', sub: '크고 푸른 잔디 언덕', desc: '크고 둥근 잔디 언덕과 산책로가 평화로운 경주 대릉원' }
+          ]
+        },
+        {
+          city: '강릉',
+          cityEmoji: '☕',
+          items: [
+            { id: 'gangneung_anmok', city: '강릉', name: '안목해변 카페거리', emoji: '☕', sub: '바다 앞 카페들', desc: '시원한 동해 바다가 펼쳐진 강릉 안목해변 카페거리' },
+            { id: 'gangneung_gyeongpo', city: '강릉', name: '경포해변', emoji: '🌲', sub: '넓은 백사장과 소나무 숲', desc: '넓은 백사장과 푸른 소나무 숲이 어우러진 강릉 경포해변' }
+          ]
+        },
+        {
+          city: '여수',
+          cityEmoji: '🌺',
+          items: [
+            { id: 'yeosu_cablecar', city: '여수', name: '여수 해상케이블카', emoji: '🚡', sub: '바다 위 케이블카', desc: '푸른 바다 위를 지나가는 여수 해상케이블카와 탁 트인 바다 풍경' },
+            { id: 'yeosu_odongdo', city: '여수', name: '오동도', emoji: '🌺', sub: '동백꽃 섬과 등대', desc: '아름다운 숲길과 하얀 등대가 있는 여수 오동도' }
+          ]
+        }
+      ],
+      intl: [
+        {
+          city: '일본(오사카)',
+          cityEmoji: '🇯🇵',
+          items: [
+            { id: 'osaka_dotonbori', city: '일본 오사카', name: '도톤보리', emoji: '🌃', sub: '화려한 간판 거리', desc: '화려한 네온사인 간판과 활기찬 거리가 가득한 일본 오사카 도톤보리' },
+            { id: 'osaka_castle', city: '일본 오사카', name: '오사카성', emoji: '🏯', sub: '초록 지붕 전통 성', desc: '웅장한 초록색 지붕과 해자가 아름다운 일본 오사카성' }
+          ]
+        },
+        {
+          city: '베트남(다낭)',
+          cityEmoji: '🇻🇳',
+          items: [
+            { id: 'danang_goldenbridge', city: '베트남 다낭', name: '바나힐 골든브릿지', emoji: '👐', sub: '거대한 손이 받치는 다리', desc: '구름 위 거대한 돌 손이 황금빛 다리를 받치고 있는 베트남 다낭 바나힐 골든브릿지', tropical: true },
+            { id: 'danang_hoian', city: '베트남 다낭', name: '호이안 올드타운', emoji: '🏮', sub: '알록달록한 등불 거리', desc: '노란색 전통 건물과 알록달록한 등불이 빛나는 베트남 호이안 올드타운', tropical: true }
+          ]
+        },
+        {
+          city: '프랑스(파리)',
+          cityEmoji: '🇫🇷',
+          items: [
+            { id: 'paris_eiffel', city: '프랑스 파리', name: '에펠탑', emoji: '🗼', sub: '파리를 상징하는 철탑', desc: '넓은 공원 너머로 높이 솟은 프랑스 파리의 에펠탑' },
+            { id: 'paris_louvre', city: '프랑스 파리', name: '루브르 박물관', emoji: '🏛️', sub: '투명한 유리 피라미드', desc: '반짝이는 투명 유리 피라미드와 고풍스러운 건물이 있는 프랑스 파리 루브르 박물관' }
+          ]
+        },
+        {
+          city: '미국(뉴욕)',
+          cityEmoji: '🇺🇸',
+          items: [
+            { id: 'ny_liberty', city: '미국 뉴욕', name: '자유의 여신상', emoji: '🗽', sub: '횃불을 든 바다 위 동상', desc: '맑은 하늘과 바다 위에 우뚝 서 있는 미국 뉴욕 자유의 여신상' },
+            { id: 'ny_timessquare', city: '미국 뉴욕', name: '타임스퀘어', emoji: '🌆', sub: '커다란 전광판 거리', desc: '크고 화려한 전광판과 활기찬 빌딩들이 펼쳐진 미국 뉴욕 타임스퀘어' }
+          ]
+        },
+        {
+          city: '태국(방콕)',
+          cityEmoji: '🇹🇭',
+          items: [
+            { id: 'bangkok_watarun', city: '태국 방콕', name: '왓 아룬', emoji: '🛕', sub: '강가 옆 화려한 사원', desc: '강가 옆에 화려하고 섬세하게 솟아 있는 태국 방콕 왓 아룬 사원', tropical: true },
+            { id: 'bangkok_palace', city: '태국 방콕', name: '방콕 왕궁', emoji: '👑', sub: '황금빛 반짝이는 지붕', desc: '황금빛 지붕이 햇살에 눈부시게 반짝이는 태국 방콕 왕궁', tropical: true }
+          ]
+        }
+      ]
+    };
+
+    const seasonMeta = {
+      spring: {
+        label: '봄',
+        scenery: '따스한 봄 햇살이 비추고 벚꽃과 화사한 꽃들이 어우러진 맑은 봄날 풍경',
+        tropicalScenery: '비가 적고 맑은 하늘과 따스한 햇살이 가득한 산뜻한 봄 여행 풍경'
+      },
+      summer: {
+        label: '여름',
+        scenery: '쨍하고 파란 하늘과 하얀 구름, 푸른 녹음이 가득한 눈부신 여름날 풍경',
+        tropicalScenery: '햇살이 반짝이고 야자수와 이국적인 색감이 선명한 활기찬 여름 여행 풍경'
+      },
+      autumn: {
+        label: '가을',
+        scenery: '노랗고 붉은 단풍잎과 황금빛 햇살, 선선한 바람이 느껴지는 포근한 가을날 풍경',
+        tropicalScenery: '선선하고 쾌적한 바람과 부드러운 노을빛이 어우러진 여유로운 가을 여행 풍경'
+      },
+      winter: {
+        label: '겨울',
+        scenery: '맑고 청명한 겨울 하늘과 하얀 눈꽃 또는 포근하고 따뜻한 겨울 감성 조명 풍경',
+        tropicalScenery: '따뜻하고 쾌적한 건기 날씨로 맑은 하늘 아래 여행하기 좋은 겨울 휴양지 풍경'
+      }
+    };
+
+    const genderMeta = {
+      male: { label: '남성', role: '남성' },
+      female: { label: '여성', role: '여성' },
+      neutral: { label: '상관없음', role: '캐릭터 본래의 느낌을 살린' }
+    };
+
+    // 계절 + 성별별 추천 옷차림
+    const outfits = {
+      spring: {
+        male: '산뜻한 파스텔톤 가디건과 흰 티셔츠, 깔끔한 면바지, 편한 운동화, 가벼운 크로스백',
+        female: '화사한 파스텔톤 가디건과 원피스(또는 블라우스와 스커트), 편한 운동화, 작은 크로스백',
+        neutral: '산뜻한 봄색 가디건과 편안한 캐주얼 바지, 운동화, 작은 여행용 가방'
+      },
+      summer: {
+        male: '시원한 반팔 셔츠와 린넨 반바지, 선글라스, 캡모자, 편한 샌들(또는 운동화)',
+        female: '시원한 여름 반팔 블라우스(또는 린넨 원피스), 챙이 넓은 라탄 모자, 선글라스, 에코백',
+        neutral: '시원한 반팔 티셔츠와 가벼운 바지, 선글라스, 여행용 모자'
+      },
+      autumn: {
+        male: '포근한 니트와 베이지색 트렌치코트(또는 자켓), 청바지, 깔끔한 스니커즈',
+        female: '포근한 니트와 베이지색 트렌치코트(또는 자켓), 체크 스커트나 바지, 앵클부츠',
+        neutral: '포근한 가을 니트와 따뜻한 색감의 가벼운 자켓, 편안한 바지'
+      },
+      winter: {
+        male: '따뜻한 패딩 점퍼, 포근한 목도리와 니트 비니, 장갑, 따뜻한 바지와 부츠',
+        female: '따뜻한 패딩 점퍼(또는 코트), 도톰한 목도리와 귀여운 털모자, 장갑, 겨울 부츠',
+        neutral: '따뜻한 패딩 점퍼, 포근한 목도리와 겨울 모자, 장갑'
+      }
+    };
+
+    // 열대 지역(다낭, 방콕) 겨울 선택 시 자연스러운 옷차림 보정
+    const tropicalWinterOutfits = {
+      male: '가볍고 시원한 긴팔(또는 반팔) 린넨 셔츠와 편안한 여행용 바지, 선글라스, 운동화',
+      female: '가볍고 화사한 여행용 원피스(또는 반팔 블라우스), 선글라스, 편한 샌들, 작은 가방',
+      neutral: '가볍고 시원한 여행용 캐주얼 옷차림, 선글라스, 편안한 신발'
+    };
+
+    // 현재 선택 상태
+    let state = {
+      tab: 'domestic',
+      placeId: 'jeju_seongsan',
+      season: 'spring',
+      gender: 'female'
+    };
+
+    // ID로 여행지 객체 찾기
+    function findPlaceById(id) {
+      for (const group of [placesData.domestic, placesData.intl]) {
+        for (const cityBlock of group) {
+          for (const item of cityBlock.items) {
+            if (item.id === id) return item;
+          }
+        }
+      }
+      return placesData.domestic[0].items[0];
+    }
+
+    // 여행지 버튼 목록 렌더링
+    function renderPlaces() {
+      const renderGroup = (groupKey, containerId) => {
+        const container = document.getElementById(containerId);
+        container.innerHTML = placesData[groupKey].map(block => `
+          <div class="city-block">
+            <div class="city-label"><span>${block.cityEmoji}</span><span>${block.city}</span></div>
+            <div class="place-grid">
+              ${block.items.map(item => `
+                <button
+                  type="button"
+                  class="place-btn ${item.id === state.placeId ? 'selected ' + groupKey : ''}"
+                  data-id="${item.id}"
+                  onclick="selectPlace('${item.id}', '${groupKey}')"
+                >
+                  <span class="emoji">${item.emoji}</span>
+                  <span class="text-wrap">
+                    <span class="landmark">${item.name}</span>
+                    <span class="sub">${item.sub}</span>
+                  </span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+      };
+
+      renderGroup('domestic', 'groupDomestic');
+      renderGroup('intl', 'groupIntl');
+    }
+
+    // 국내 / 해외 탭 전환
+    function switchTab(tab) {
+      state.tab = tab;
+      document.getElementById('tabDomestic').className = tab === 'domestic' ? 'tab-btn active-domestic' : 'tab-btn';
+      document.getElementById('tabIntl').className = tab === 'intl' ? 'tab-btn active-intl' : 'tab-btn';
+      document.getElementById('groupDomestic').className = tab === 'domestic' ? 'place-group active' : 'place-group';
+      document.getElementById('groupIntl').className = tab === 'intl' ? 'place-group active' : 'place-group';
+    }
+
+    // 여행지 선택
+    function selectPlace(id, groupKey) {
+      state.placeId = id;
+      const place = findPlaceById(id);
+      document.getElementById('selectedPlacePill').textContent = `선택: ${place.name}`;
+
+      document.querySelectorAll('.place-btn').forEach(btn => {
+        btn.classList.remove('selected', 'domestic', 'intl');
+        if (btn.dataset.id === id) {
+          btn.classList.add('selected', groupKey);
+        }
+      });
+
+      hideCopyFeedback();
+      updatePrompt();
+    }
+
+    // 계절 선택
+    function selectSeason(season) {
+      state.season = season;
+      document.getElementById('selectedSeasonPill').textContent = `선택: ${seasonMeta[season].label}`;
+      document.querySelectorAll('.season-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.season === season);
+      });
+      hideCopyFeedback();
+      updatePrompt();
+    }
+
+    // 성별 선택
+    function selectGender(gender) {
+      state.gender = gender;
+      document.getElementById('selectedGenderPill').textContent = `선택: ${genderMeta[gender].label}`;
+      document.querySelectorAll('.gender-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.gender === gender);
+      });
+      hideCopyFeedback();
+      updatePrompt();
+    }
+
+    // 프롬프트 문장 자동 생성
+    function updatePrompt() {
+      const place = findPlaceById(state.placeId);
+      const season = seasonMeta[state.season];
+      const gender = genderMeta[state.gender];
+      const changeOutfit = document.getElementById('changeOutfitToggle').checked;
+
+      const sceneryText = place.tropical ? season.tropicalScenery : season.scenery;
+
+      let outfitText = '';
+      if (changeOutfit) {
+        const chosenOutfit = (place.tropical && state.season === 'winter')
+          ? tropicalWinterOutfits[state.gender]
+          : outfits[state.season][state.gender];
+        const genderPhrase = state.gender === 'neutral' ? '' : `${gender.role} 스타일의 `;
+        outfitText = `옷차림은 선택한 ${season.label} 계절에 어울리게 ${genderPhrase}${chosenOutfit}(으)로 자연스럽게 바꿔 줘.`;
+      } else {
+        outfitText = '옷차림은 첨부한 캐릭터 이미지 속 원래 옷을 그대로 유지해 줘.';
+      }
+
+      const prompt =
+`첨부한 내 3D 애니메이션 캐릭터 이미지의 얼굴, 머리스타일, 표정 느낌과 전체적인 분위기를 그대로 유지해 줘.
+${place.desc} 앞에서 ${season.label} 여행 인증샷을 찍는 모습을 고화질 3D 애니메이션 스타일로 그려 줘.
+배경은 ${sceneryText}으로 표현해 줘.
+${outfitText}
+캐릭터는 카메라를 보며 환하게 웃고 있고, 가볍게 브이(V) 포즈를 하거나 손을 흔드는 자연스럽고 생동감 넘치는 여행 기념사진 구도로 만들어 줘. (정사각형 또는 세로 비율에 잘 맞게, 밝고 선명한 색감으로 완성해 줘.)`;
+
+      document.getElementById('promptOutput').value = prompt;
+    }
+
+    // 복사하기 (iFrame 호환 execCommand 우선)
+    function copyPrompt() {
+      const textarea = document.getElementById('promptOutput');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (e) {
+        copied = false;
+      }
+
+      if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textarea.value).then(() => {
+          showCopyFeedback();
+        }).catch(() => {});
+      } else {
+        showCopyFeedback();
+      }
+    }
+
+    function showCopyFeedback() {
+      const feedback = document.getElementById('copyFeedback');
+      feedback.classList.add('show');
+    }
+
+    function hideCopyFeedback() {
+      const feedback = document.getElementById('copyFeedback');
+      feedback.classList.remove('show');
+    }
+
+    // 초기화
+    function resetAll() {
+      switchTab('domestic');
+      selectPlace('jeju_seongsan', 'domestic');
+      selectSeason('spring');
+      selectGender('female');
+      document.getElementById('changeOutfitToggle').checked = true;
+      hideCopyFeedback();
+      updatePrompt();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 초기 실행
+    renderPlaces();
+    updatePrompt();
+  </script>
+</body>
+</html>
